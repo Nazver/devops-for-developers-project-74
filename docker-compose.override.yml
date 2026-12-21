@@ -3,7 +3,6 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: nazver/devops-for-developers-project-74-dev
     command: make dev
     volumes:
       - ./app:/app
