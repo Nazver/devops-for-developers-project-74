@@ -20,7 +20,10 @@ jobs:
           username=$(printf '%s' "$RAW_USERNAME" | tr -d '[:space:]')
           token=$(printf '%s' "$RAW_TOKEN" | tr -d '[:space:]')
           echo "Login as [$username], token length ${#token}"
-          printf '%s' "$token" | docker login -u "$username" --password-stdin
+          output=$(printf '%s' "$token" | docker login -u "$username" --password-stdin 2>&1)
+          code=$?
+          echo "::error::login code=$code user=[$username] len=${#token} output=${output:0:600}"
+          exit "$code"
       - name: Build and push
         id: push
         uses: docker/build-push-action@v6
