@@ -20,8 +20,13 @@ jobs:
         run: |
           username=$(printf '%s' "$RAW_USERNAME" | tr -d '[:space:]')
           token=$(printf '%s' "$RAW_TOKEN" | tr -d '[:space:]')
-          if [[ ! "$token" == dckr_pat_* ]]; then
-            echo "DOCKERHUB_TOKEN has invalid format: length=${#token}, prefix=${token:0:4}" >&2
+          if [[ ! "$token" =~ ^dckr_pat_[A-Za-z0-9_-]+$ ]]; then
+            bad=$(printf '%s' "$token" | LC_ALL=C tr -cd '\000-\037\177-\377' | od -An -tx1)
+            echo "DOCKERHUB_TOKEN has unexpected characters: $bad (length=${#token})" >&2
+            exit 1
+          fi
+          if [[ ! "$username" =~ ^[A-Za-z0-9_.-]+$ ]]; then
+            echo "DOCKERHUB_USERNAME has unexpected characters (length=${#username})" >&2
             exit 1
           fi
           echo "username=$username" >> "$GITHUB_OUTPUT"
